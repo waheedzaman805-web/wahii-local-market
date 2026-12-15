@@ -92,26 +92,52 @@ form?.addEventListener("submit", async (event) => {
 let currentUser=null,currentShop=null;
 const sellerDialog=document.getElementById("sellerDialog"),sellerPanel=document.getElementById("sellerPanel"),sellerTabs=document.getElementById("sellerTabs");
 async function refreshAccount(){
- if(!supabase||!headerActions)return;
- const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;headerActions.replaceChildren();
- if(currentUser){
-  const acc=document.createElement("button");acc.className="button button-primary";acc.textContent="My account";acc.onclick=openSellerDashboard;
-  const out=document.createElement("button");out.className="button button-light";out.textContent="Sign out";out.onclick=async()=>{const r=await supabase.auth.signOut();if(r.error)alert(r.error.message);else location.reload();};headerActions.append(acc,out);
- }else{
-  const si=document.createElement("button");si.className="button button-light";si.textContent="Sign in";si.onclick=()=>openDialog("signin");
-  const os=document.createElement("button");os.className="button button-primary";os.textContent="Open your shop";os.onclick=()=>openDialog("signup");headerActions.append(si,os);
- }
+ if(!headerActions)return;
+ const {data}=supabase?await supabase.auth.getSession():{data:{session:null}};
+ currentUser=data.session?.user||null;
+ headerActions.replaceChildren();
+ const account=document.createElement("button");
+ account.type="button";
+ account.className="button button-primary";
+ account.textContent="My Account";
+ account.addEventListener("click",()=>currentUser?openSellerDashboard():openDialog("signin"));
+ headerActions.append(account);
 }
 document.getElementById("closeSellerDialog")?.addEventListener("click",()=>sellerDialog.close());
+document.getElementById("accountSignOut")?.addEventListener("click",async()=>{
+ if(!supabase)return;
+ const result=await supabase.auth.signOut();
+ if(result.error){alert(result.error.message);return;}
+ sellerDialog.close();
+ await refreshAccount();
+});
 async function openSellerDashboard(){
- document.getElementById("sellerUserEmail").textContent=currentUser.email||"";sellerDialog.showModal();sellerPanel.textContent="Loading...";
+ if(!currentUser){openDialog("signin");return;}
+ document.getElementById("sellerUserEmail").textContent=currentUser.email||"";
+ sellerDialog.showModal();
+ sellerPanel.textContent="Loading...";
  const r=await supabase.from("shops").select("*").eq("owner_id",currentUser.id).maybeSingle();
- if(r.error){sellerPanel.textContent=r.error.message;return;}currentShop=r.data;drawSellerTabs(currentShop?"products":"create");
+ if(r.error){sellerPanel.textContent=r.error.message;return;}
+ currentShop=r.data;
+ drawSellerTabs(currentShop?"shop":"create");
 }
 function drawSellerTabs(active){
- sellerTabs.innerHTML="";const tabs=currentShop?[["products","My Products"],["add","Add Product"],["shop","My Shop"]]:[["create","Create New Shop"]];
- tabs.forEach(([key,label])=>{const x=document.createElement("button");x.className="seller-tab"+(active===key?" active":"");x.textContent=label;x.onclick=()=>drawSellerTabs(key);sellerTabs.append(x);});
- if(active==="create")createShopForm();if(active==="add")addProductForm();if(active==="products")myProducts();if(active==="shop")sellerPanel.innerHTML="<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
+ sellerTabs.innerHTML="";
+ const tabs=currentShop?[["shop","My Shop"],["products","My Products"],["add","Add Product"]]:[["create","Create New Shop"]];
+ tabs.forEach(([key,label])=>{
+  const x=document.createElement("button");
+  x.type="button";
+  x.className="seller-tab"+(active===key?" active":"");
+  x.textContent=label;
+  x.onclick=()=>drawSellerTabs(key);
+  sellerTabs.append(x);
+ });
+ if(active==="create")createShopForm();
+ if(active==="add")addProductForm();
+ if(active==="products")myProducts();
+ if(active==="shop")sellerPanel.innerHTML="<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
+}
+"<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
 }
 function createShopForm(){
  sellerPanel.innerHTML='<h3>Create your shop</h3><form id="createShopForm" class="seller-form"><label>Shop name *<input name="shop_name" required></label><label>City / Location<input name="city"></label><label>Your WhatsApp number *<input name="whatsapp" type="tel" required placeholder="923xxxxxxxxx"></label><label>Description<textarea name="description"></textarea></label><button class="button button-primary">Create Shop</button><p id="sellerMsg"></p></form>';
@@ -138,11 +164,17 @@ supabase?.auth.onAuthStateChange(() => refreshAccount());
 refreshAccount();
 
 const menuToggle = document.getElementById("menuToggle");
+const siteHeader = document.querySelector(".site-header");
 menuToggle?.addEventListener("click", () => {
-  const header = document.querySelector(".site-header");
-  const isOpen = header?.classList.toggle("nav-open");
+  const isOpen = siteHeader?.classList.toggle("nav-open");
   menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+  menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
 });
+document.querySelectorAll("#mainNav a").forEach(link => link.addEventListener("click", () => {
+  siteHeader?.classList.remove("nav-open");
+  menuToggle?.setAttribute("aria-expanded", "false");
+  menuToggle?.setAttribute("aria-label", "Open menu");
+}));
 
 // Marketplace search: products and shops are loaded from the public Supabase tables.
 const productInput = document.getElementById("productSearchInput");
