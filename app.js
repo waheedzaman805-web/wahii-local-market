@@ -147,11 +147,132 @@ menuToggle?.addEventListener("click", () => {
   menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
 });
 
-document.getElementById("searchForm")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const input = document.getElementById("searchInput");
+// Marketplace search: products and shops are loaded from the public Supabase tables.
+const productInput = document.getElementById("productSearchInput");
+const shopInput = document.getElementById("shopSearchInput");
+const productResults = document.getElementById("productResults");
+const shopResults = document.getElementById("shopResults");
+const alphabetPicker = document.getElementById("alphabetPicker");
+let marketplaceProducts = [];
+let marketplaceShops = [];
+let activeShopId = null;
+
+const valueOf = (row, keys, fallback = "") => {
+  for (const key of keys) if (row?.[key] !== undefined && row[key] !== null && row[key] !== "") return row[key];
+  return fallback;
+};
+const safeText = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const productName = p => valueOf(p, ["product_name","name","title","product_title"], "Unnamed product");
+const shopName = s => valueOf(s, ["shop_name","name","title"], "Local shop");
+const productShopId = p => valueOf(p, ["shop_id","store_id"]);
+const shopId = s => valueOf(s, ["id","shop_id"]);
+const productPrice = p => valueOf(p, ["price","selling_price","product_price"], "");
+const productImage = p => valueOf(p, ["image_url","image","photo_url","product_image","image_path"], "");
+
+function renderProducts(target, list) {
+  if (!target) return;
+  if (!list.length) {
+    target.innerHTML = '<p class="results-note">No matching products found. Try another name or letter.</p>';
+    return;
+  }
+  target.innerHTML = '<div class="market-card-grid">' + list.map(p => {
+    const image = productImage(p);
+    const price = productPrice(p);
+    const seller = marketplaceShops.find(s => String(shopId(s)) === String(productShopId(p)));
+    return '<article class="market-product-card">' +
+      (image ? '<img src="' + safeText(image) + '" alt="' + safeText(productName(p)) + '" loading="lazy">' : '<div class="product-image-placeholder">WAHII</div>') +
+      '<div class="market-card-copy"><h3>' + safeText(productName(p)) + '</h3>' +
+      (price !== "" ? '<p class="product-price">Rs. ' + safeText(price) + '</p>' : '') +
+      (seller ? '<p class="product-seller">' + safeText(shopName(seller)) + '</p>' : '') +
+      '</div></article>';
+  }).join("") + '</div>';
+}
+function renderShops(list) {
+  if (!shopResults) return;
+  if (!list.length) {
+    shopResults.innerHTML = '<p class="results-note">No shops found. Check the spelling and try again.</p>';
+    return;
+  }
+  shopResults.innerHTML = '<div class="shop-result-list">' + list.map(s =>
+    '<button class="shop-result-card" type="button" data-shop-id="' + safeText(shopId(s)) + '">' +
+    '<span class="shop-result-icon">店</span><span><strong>' + safeText(shopName(s)) + '</strong><small>View shop products</small></span><span class="shop-result-arrow">→</span></button>'
+  ).join("") + '</div>';
+  shopResults.querySelectorAll("[data-shop-id]").forEach(button => button.addEventListener("click", () => {
+    activeShopId = button.dataset.shopId;
+    const shop = marketplaceShops.find(s => String(shopId(s)) === String(activeShopId));
+    if (productInput) productInput.value = "";
+    if (productResults) productResults.innerHTML = '<h3 class="selected-shop-heading">' + safeText(shopName(shop || {})) + ' — Products</h3>';
+    const products = marketplaceProducts.filter(p => String(productShopId(p)) === String(activeShopId));
+    renderProducts(productResults, products);
+    document.getElementById("marketSearch")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }));
+}
+function filterProducts() {
+  activeShopId = null;
+  const query = (productInput?.value || "").trim().toLocaleLowerCase();
+  const matches = marketplaceProducts.filter(p => productName(p).toLocaleLowerCase().startsWith(query));
+  renderProducts(productResults, matches);
   const status = document.getElementById("searchStatus");
-  if (status) status.textContent = input?.value.trim()
-    ? "Product and shop search will be connected to the marketplace in the next step."
-    : "Enter a product or shop name to search.";
+  if (status) status.textContent = query ? matches.length + " matching products" : "All products from local shops";
+}
+function filterShops() {
+  const query = (shopInput?.value || "").trim().toLocaleLowerCase();
+  renderShops(marketplaceShops.filter(s => shopName(s).toLocaleLowerCase().includes(query)));
+}
+function setProductLetter(letter) {
+  if (productInput) productInput.value = letter;
+  alphabetPicker?.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.textContent === letter));
+  filterProducts();
+  productInput?.focus();
+}
+if (alphabetPicker) {
+  alphabetPicker.innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter =>
+    '<button type="button" aria-label="Products starting with ' + letter + '">' + letter + '</button>'
+  ).join("");
+  alphabetPicker.querySelectorAll("button").forEach(button => button.addEventListener("click", () => setProductLetter(button.textContent)));
+}
+productInput?.addEventListener("input", () => {
+  alphabetPicker?.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.textContent === productInput.value.trim().charAt(0).toUpperCase()));
+  filterProducts();
+});
+shopInput?.addEventListener("input", filterShops);
+document.getElementById("clearProductSearch")?.addEventListener("click", () => {
+  if (productInput) productInput.value = "";
+  alphabetPicker?.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  filterProducts();
+});
+document.getElementById("clearShopSearch")?.addEventListener("click", () => {
+  if (shopInput) shopInput.value = "";
+  filterShops();
+});
+
+async function loadMarketplace() {
+  if (!supabase) {
+    if (productResults) productResults.innerHTML = '<p class="results-note">Marketplace data is temporarily unavailable. Please refresh and try again.</p>';
+    return;
+  }
+  const [productsResponse, shopsResponse] = await Promise.all([
+    supabase.from("products").select("*"),
+    supabase.from("shops").select("*")
+  ]);
+  if (productsResponse.error || shopsResponse.error) {
+    const error = productsResponse.error || shopsResponse.error;
+    if (productResults) productResults.innerHTML = '<p class="results-note">Could not load marketplace data: ' + safeText(error.message) + '</p>';
+    const empty = document.querySelector(".empty-market");
+    if (empty) empty.innerHTML = '<div class="empty-icon">✦</div><h3>Products will appear here</h3><p>Marketplace data could not be loaded. Please check the public read permissions in Supabase.</p>';
+    return;
+  }
+  marketplaceProducts = productsResponse.data || [];
+  marketplaceShops = shopsResponse.data || [];
+  filterProducts();
+  filterShops();
+  const empty = document.querySelector(".empty-market");
+  if (empty) {
+    empty.innerHTML = '<div class="section-heading"><div><span class="eyebrow">LATEST ARRIVALS</span><h2>All Products</h2></div><span class="muted">' + marketplaceProducts.length + ' products</span></div><div id="homepageProductGrid"></div>';
+    renderProducts(document.getElementById("homepageProductGrid"), marketplaceProducts);
+  }
+}
+loadMarketplace().catch(error => {
+  console.error("Marketplace loading failed:", error);
+  if (productResults) productResults.innerHTML = '<p class="results-note">Unable to load products right now.</p>';
 });
