@@ -33,11 +33,6 @@
         <span class="eyebrow">YOUR NEIGHBOURHOOD, ONLINE</span>
         <h1>Find something<br><em>you’ll love.</em></h1>
         <p>Explore products from local sellers, discover new shops, and connect directly with the people behind them.</p>
-        <form class="search-bar" id="searchForm" role="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="searchInput" type="search" placeholder="Search products or shops..." aria-label="Search products or shops">
-          <button class="button button-primary" type="submit">Search</button>
-        </form>
         <div class="hero-note"><span class="note-dot"></span> Shop local. Connect directly.</div>
       </div>
       <div class="hero-art" aria-label="Illustration of a local shopping bag">
@@ -46,6 +41,28 @@
         <div class="shopping-bag"><div class="bag-handle"></div><span>W</span></div>
         <div class="art-card card-top"><b>Local finds</b><small>Made for your everyday</small></div>
         <div class="art-card card-bottom"><span class="mini-spark">✦</span><b>Shop nearby</b></div>
+      </div>
+    </section>
+
+    <section class="section marketplace-search" id="marketSearch">
+      <div class="section-heading">
+        <div><span class="eyebrow">FIND WHAT YOU NEED</span><h2>Search the marketplace</h2></div>
+        <span class="muted">Explore products and local shops</span>
+      </div>
+      <div class="search-panels">
+        <div class="search-panel">
+          <label for="productSearchInput">Search Products</label>
+          <div class="market-search-input"><span>⌕</span><input id="productSearchInput" type="search" placeholder="Type a product name..." autocomplete="off"><button type="button" id="clearProductSearch" aria-label="Clear product search">×</button></div>
+          <p class="search-hint">Choose a letter, then keep typing to narrow the results.</p>
+          <div class="alphabet-picker" id="alphabetPicker" aria-label="Browse products by first letter"></div>
+          <div class="live-results" id="productResults" aria-live="polite"><p class="results-note">All available products will appear below.</p></div>
+        </div>
+        <div class="search-panel shop-search-panel">
+          <label for="shopSearchInput">Search Shops</label>
+          <div class="market-search-input"><span>⌕</span><input id="shopSearchInput" type="search" placeholder="Type a shop name..." autocomplete="off"><button type="button" id="clearShopSearch" aria-label="Clear shop search">×</button></div>
+          <p class="search-hint">Find a seller and explore everything in their shop.</p>
+          <div class="live-results" id="shopResults" aria-live="polite"><p class="results-note">Search for a shop by its name.</p></div>
+        </div>
       </div>
     </section>
 
