@@ -109,7 +109,7 @@ async function openSellerDashboard(){
  if(r.error){sellerPanel.textContent=r.error.message;return;}currentShop=r.data;drawSellerTabs(currentShop?"products":"create");
 }
 function drawSellerTabs(active){
- sellerTabs.innerHTML="";const tabs=currentShop?[["products","My Products"],["add","Add Product"],["shop","My Shop"]]:[["create","Create Shop"]];
+ sellerTabs.innerHTML="";const tabs=currentShop?[["products","My Products"],["add","Add Product"],["shop","My Shop"]]:[["create","Create New Shop"]];
  tabs.forEach(([key,label])=>{const x=document.createElement("button");x.className="seller-tab"+(active===key?" active":"");x.textContent=label;x.onclick=()=>drawSellerTabs(key);sellerTabs.append(x);});
  if(active==="create")createShopForm();if(active==="add")addProductForm();if(active==="products")myProducts();if(active==="shop")sellerPanel.innerHTML="<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
 }
@@ -181,8 +181,27 @@ function renderProducts(target, list) {
       '<div class="market-card-copy"><h3>' + safeText(productName(p)) + '</h3>' +
       (price !== "" ? '<p class="product-price">Rs. ' + safeText(price) + '</p>' : '') +
       (seller ? '<p class="product-seller">' + safeText(shopName(seller)) + '</p>' : '') +
+      '<button type="button" class="button button-primary full-width buy-now-button" data-buy-product="' + safeText(p.id || "") + '">Buy Now</button>' +
       '</div></article>';
   }).join("") + '</div>';
+  target.querySelectorAll("[data-buy-product]").forEach(button => button.addEventListener("click", async () => {
+    const product = list.find(item => String(item.id || "") === String(button.dataset.buyProduct));
+    if (!product) return;
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) {
+      openDialog("signin");
+      setMessage("Please sign in or create an account before buying. After signing in, tap Buy Now again.");
+      return;
+    }
+    const seller = marketplaceShops.find(s => String(shopId(s)) === String(productShopId(product)));
+    const phone = String(seller?.whatsapp || "").replace(/[^0-9]/g, "");
+    if (!phone) {
+      alert("This seller has not added a WhatsApp number yet.");
+      return;
+    }
+    const message = "Hello, I want to buy " + productName(product) + (productPrice(product) !== "" ? " (Rs. " + productPrice(product) + ")" : "") + ".";
+    window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message), "_blank", "noopener");
+  }));
 }
 function renderShops(list) {
   if (!shopResults) return;
