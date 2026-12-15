@@ -143,13 +143,32 @@ document.getElementById("accountSignOut")?.addEventListener("click",async()=>{
  openDialog("signin");
 });
 document.getElementById("menuMyAccount")?.addEventListener("click",()=>{
+ const meta=currentUser?.user_metadata||{};
+ document.getElementById("accountName").textContent=meta.full_name||"WAHII Member";
+ document.getElementById("accountUsername").textContent=meta.username?"@"+meta.username:"";
  document.getElementById("accountEmail").textContent=currentUser?.email||"";
+ document.getElementById("accountStatus").textContent=currentUser?.email_confirmed_at?"Email verified":"Email verification pending";
  if(accountDialog&&!accountDialog.open)accountDialog.showModal();
  closeMenu();
+});
+document.getElementById("menuShop")?.addEventListener("click",()=>{
+ closeMenu();
+ document.getElementById("marketSearch")?.scrollIntoView({behavior:"smooth",block:"start"});
+ shopInput?.focus();
 });
 document.getElementById("menuMyShop")?.addEventListener("click",()=>{
  closeMenu();
  if(currentUser)openSellerDashboard();else openDialog("signin");
+});
+document.getElementById("menuLogout")?.addEventListener("click",async()=>{
+ closeMenu();
+ if(!supabase)return;
+ const result=await supabase.auth.signOut();
+ if(result.error){alert(result.error.message);return;}
+ if(accountDialog?.open)accountDialog.close();
+ if(sellerDialog?.open)sellerDialog.close();
+ await refreshAccount();
+ openDialog("signin");
 });
 async function openSellerDashboard(){
  if(!currentUser){openDialog("signin");return;}
