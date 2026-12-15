@@ -161,6 +161,21 @@ async function refreshAccount(){
  document.body.classList.toggle("auth-required",!currentUser);
  if(!headerActions)return;
  headerActions.replaceChildren();
+ if(!currentUser){
+   const login=document.createElement("button");
+   login.type="button"; login.className="button button-light"; login.textContent="Log in";
+   login.addEventListener("click",()=>openDialog("signin"));
+   const signup=document.createElement("button");
+   signup.type="button"; signup.className="button button-primary"; signup.textContent="Create Account";
+   signup.addEventListener("click",()=>openDialog("signup"));
+   headerActions.append(login,signup);
+ }else{
+   const account=document.createElement("button");
+   account.type="button"; account.className="button button-light";
+   account.textContent=(currentUser.user_metadata?.full_name||"My Account");
+   account.addEventListener("click",()=>document.getElementById("menuMyAccount")?.click());
+   headerActions.append(account);
+ }
 }
 document.getElementById("closeSellerDialog")?.addEventListener("click",()=>sellerDialog.close());
 document.getElementById("closeAccountDialog")?.addEventListener("click",()=>accountDialog.close());
