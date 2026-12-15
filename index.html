@@ -144,7 +144,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
   const limits={free:5,starter:20,business:50},limit=limits[plan]||5;
   const {data:files,error:fe}=await client.storage.from("product-images").list(user.id,{limit:1000,offset:0});
   if(fe)throw fe;
-  const used=(files||[]).filter(x=>x.name&&!x.id?.endsWith?.(".folder")).length;
+  const used=(files||[]).filter(x=>!!x.id).length;
   return {plan,limit,used,remaining:Math.max(0,limit-used)};
  }
  async function loadPlanUsage(){
