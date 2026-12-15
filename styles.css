@@ -87,3 +87,6 @@ body.auth-required>#authDialog[open]{display:block!important}
 .about-section p{max-width:650px;color:var(--muted);line-height:1.8}
 #accountDialog{max-width:430px}
 @media(max-width:650px){.site-header{height:auto;min-height:72px;display:flex!important;flex-wrap:nowrap!important}.site-header .menu-toggle{display:inline-flex!important;margin-left:auto}.site-header.nav-open .main-nav{position:absolute!important;top:100%;left:12px;right:12px;width:auto!important;flex:initial!important;margin:0!important}.auth-dialog{width:min(440px,calc(100% - 24px));}}
+
+/* Authentication fallback: keep the sign-in screen visible even if app JavaScript fails to start. */
+body.auth-required>#authDialog[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;max-height:calc(100dvh - 32px);overflow:auto;z-index:9999}
