@@ -42,9 +42,7 @@ function openDialog(mode = "signin") {
   if (!supabase) setMessage("Authentication could not load. Check your internet connection and refresh the page.", true);
   if (typeof dialog.showModal === "function") dialog.showModal();
 }
-document.getElementById("signInButton")?.addEventListener("click", () => openDialog("signin"));
-document.getElementById("openShopButton")?.addEventListener("click", () => openDialog("signup"));
-document.getElementById("sellerBannerButton")?.addEventListener("click", () => openDialog("signup"));
+document.getElementById("sellerBannerButton")?.addEventListener("click", () => currentUser ? openSellerDashboard() : openDialog("signup"));
 document.getElementById("closeDialogButton")?.addEventListener("click", () => dialog?.close());
 switchButton?.addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 
@@ -91,51 +89,48 @@ form?.addEventListener("submit", async (event) => {
 
 let currentUser=null,currentShop=null;
 const sellerDialog=document.getElementById("sellerDialog"),sellerPanel=document.getElementById("sellerPanel"),sellerTabs=document.getElementById("sellerTabs");
+const accountDialog=document.getElementById("accountDialog");
 async function refreshAccount(){
- if(!headerActions)return;
  const {data}=supabase?await supabase.auth.getSession():{data:{session:null}};
  currentUser=data.session?.user||null;
+ document.body.classList.toggle("auth-required",!currentUser);
+ if(!headerActions)return;
  headerActions.replaceChildren();
- const account=document.createElement("button");
- account.type="button";
- account.className="button button-primary";
- account.textContent="My Account";
- account.addEventListener("click",()=>currentUser?openSellerDashboard():openDialog("signin"));
- headerActions.append(account);
 }
 document.getElementById("closeSellerDialog")?.addEventListener("click",()=>sellerDialog.close());
+document.getElementById("closeAccountDialog")?.addEventListener("click",()=>accountDialog.close());
 document.getElementById("accountSignOut")?.addEventListener("click",async()=>{
  if(!supabase)return;
  const result=await supabase.auth.signOut();
  if(result.error){alert(result.error.message);return;}
- sellerDialog.close();
+ accountDialog.close();
+ sellerDialog?.close();
  await refreshAccount();
+ openDialog("signin");
+});
+document.getElementById("menuMyAccount")?.addEventListener("click",()=>{
+ document.getElementById("accountEmail").textContent=currentUser?.email||"";
+ if(accountDialog&&!accountDialog.open)accountDialog.showModal();
+ closeMenu();
+});
+document.getElementById("menuMyShop")?.addEventListener("click",()=>{
+ closeMenu();
+ if(currentUser)openSellerDashboard();else openDialog("signin");
 });
 async function openSellerDashboard(){
  if(!currentUser){openDialog("signin");return;}
  document.getElementById("sellerUserEmail").textContent=currentUser.email||"";
- sellerDialog.showModal();
+ if(!sellerDialog.open)sellerDialog.showModal();
  sellerPanel.textContent="Loading...";
  const r=await supabase.from("shops").select("*").eq("owner_id",currentUser.id).maybeSingle();
  if(r.error){sellerPanel.textContent=r.error.message;return;}
  currentShop=r.data;
  drawSellerTabs(currentShop?"shop":"create");
 }
-function drawSellerTabs(active){
- sellerTabs.innerHTML="";
- const tabs=currentShop?[["shop","My Shop"],["products","My Products"],["add","Add Product"]]:[["create","Create New Shop"]];
- tabs.forEach(([key,label])=>{
-  const x=document.createElement("button");
-  x.type="button";
-  x.className="seller-tab"+(active===key?" active":"");
-  x.textContent=label;
-  x.onclick=()=>drawSellerTabs(key);
-  sellerTabs.append(x);
- });
- if(active==="create")createShopForm();
- if(active==="add")addProductForm();
- if(active==="products")myProducts();
- if(active==="shop")sellerPanel.innerHTML="<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
+function closeMenu(){
+ siteHeader?.classList.remove("nav-open");
+ menuToggle?.setAttribute("aria-expanded","false");
+ menuToggle?.setAttribute("aria-label","Open menu");
 }
 function createShopForm(){
  sellerPanel.innerHTML='<h3>Create your shop</h3><form id="createShopForm" class="seller-form"><label>Shop name *<input name="shop_name" required></label><label>City / Location<input name="city"></label><label>Your WhatsApp number *<input name="whatsapp" type="tel" required placeholder="923xxxxxxxxx"></label><label>Description<textarea name="description"></textarea></label><button class="button button-primary">Create Shop</button><p id="sellerMsg"></p></form>';
@@ -158,8 +153,19 @@ async function myProducts(){
  sellerPanel.innerHTML="<h3>My Products ("+r.data.length+")</h3>"+r.data.map(p=>'<div class="seller-product-row">'+(p.image_url?'<img src="'+safeText(p.image_url)+'">':"")+'<span>'+safeText(p.name)+" — Rs. "+safeText(p.price)+'</span></div>').join("");
 }
 
-supabase?.auth.onAuthStateChange(() => refreshAccount());
-refreshAccount();
+supabase?.auth.onAuthStateChange(async (_event, session) => {
+ currentUser=session?.user||null;
+ document.body.classList.toggle("auth-required",!currentUser);
+ if(!currentUser){
+  if(sellerDialog?.open)sellerDialog.close();
+  if(accountDialog?.open)accountDialog.close();
+  if(dialog&&!dialog.open)openDialog("signin");
+ }
+});
+(async()=>{
+ await refreshAccount();
+ if(!currentUser)openDialog("signup");
+})();
 
 const menuToggle = document.getElementById("menuToggle");
 const siteHeader = document.querySelector(".site-header");
@@ -169,9 +175,7 @@ menuToggle?.addEventListener("click", () => {
   menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
 });
 document.querySelectorAll("#mainNav a").forEach(link => link.addEventListener("click", () => {
-  siteHeader?.classList.remove("nav-open");
-  menuToggle?.setAttribute("aria-expanded", "false");
-  menuToggle?.setAttribute("aria-label", "Open menu");
+  closeMenu();
 }));
 
 // Marketplace search: products and shops are loaded from the public Supabase tables.
