@@ -6,7 +6,7 @@
   <meta name="description" content="Discover local shops and products on WAHII Local Market.">
   <meta name="theme-color" content="#fffaf5">
   <title>WAHII Local Market | Discover Local Shops</title>
-  <link rel="stylesheet" href="styles.css?v=20261215k">
+  <link rel="stylesheet" href="styles.css?v=20261215m">
 </head>
 <body class="auth-required">
   <header class="site-header" id="home">
@@ -116,11 +116,11 @@
     <h2 id="authTitle">Sign in</h2>
     <p class="dialog-copy" id="authMessage">Sign in to your account or create a new seller account.</p>
     <form id="authForm" class="auth-form">
-      <div id="signupDetails" class="signup-details hidden">
+      <div id="signupDetails" class="signup-details">
         <label for="signupName">Full name</label>
         <input id="signupName" type="text" autocomplete="name" placeholder="Enter your full name" minlength="2">
-        <label for="signupPhone">WhatsApp number</label>
-        <input id="signupPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+92 3XX XXXXXXX">
+        <label for="signupUsername">Username</label>
+        <input id="signupUsername" type="text" autocomplete="username" placeholder="Choose a username" minlength="3">
       </div>
       <label for="authEmail">Email address</label>
       <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
@@ -140,17 +140,23 @@
     window.WAHII_TOGGLE_AUTH_MODE = function () {
       const signup = window.WAHII_AUTH_MODE !== "signup";
       window.WAHII_AUTH_MODE = signup ? "signup" : "signin";
-      window.dispatchEvent(new Event("wahii:authmodechange"));
+      const details = document.getElementById("signupDetails");
+      const name = document.getElementById("signupName");
+      const username = document.getElementById("signupUsername");
+      if (details) details.classList.toggle("hidden", !signup);
+      if (name) name.required = signup;
+      if (username) username.required = signup;
       document.getElementById("authTitle").textContent = signup ? "Create your account" : "Sign in";
       document.getElementById("authSubmit").textContent = signup ? "Create account" : "Sign in";
       document.getElementById("authSwitchPrefix").textContent = signup ? "Already have an account? " : "New to WAHII? ";
       document.getElementById("switchAuthMode").textContent = signup ? "Sign in" : "Create an account";
       document.getElementById("authPassword").autocomplete = signup ? "new-password" : "current-password";
-      document.getElementById("authMessage").textContent = signup ? "Create an account with your email and a password." : "Sign in to your WAHII account.";
+      document.getElementById("authMessage").textContent = signup ? "Enter your name, username, email and password." : "Sign in to your WAHII account.";
+      window.dispatchEvent(new Event("wahii:authmodechange"));
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js?v=20261215k"></script>
+  <script src="app.js?v=20261215m"></script>
 </body>
 </html>
