@@ -137,13 +137,11 @@ function drawSellerTabs(active){
  if(active==="products")myProducts();
  if(active==="shop")sellerPanel.innerHTML="<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
 }
-"<h3>"+safeText(currentShop.shop_name)+"</h3><p>"+safeText(currentShop.city||"")+"</p><p>WhatsApp: "+safeText(currentShop.whatsapp)+"</p><p>"+safeText(currentShop.description||"")+"</p>";
-}
 function createShopForm(){
  sellerPanel.innerHTML='<h3>Create your shop</h3><form id="createShopForm" class="seller-form"><label>Shop name *<input name="shop_name" required></label><label>City / Location<input name="city"></label><label>Your WhatsApp number *<input name="whatsapp" type="tel" required placeholder="923xxxxxxxxx"></label><label>Description<textarea name="description"></textarea></label><button class="button button-primary">Create Shop</button><p id="sellerMsg"></p></form>';
  document.getElementById("createShopForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get("shop_name")).trim(),slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+currentUser.id.slice(0,6);const btn=e.currentTarget.querySelector("button");btn.disabled=true;
  const r=await supabase.from("shops").insert({owner_id:currentUser.id,shop_name:name,slug,city:String(f.get("city")||"").trim()||null,whatsapp:String(f.get("whatsapp")).replace(/[^0-9]/g,""),description:String(f.get("description")||"").trim()||null}).select("*").single();btn.disabled=false;
- if(r.error){document.getElementById("sellerMsg").textContent=r.error.message;return;}currentShop=r.data;drawSellerTabs("products");};
+ if(r.error){document.getElementById("sellerMsg").textContent=r.error.message;return;}currentShop=r.data;drawSellerTabs("shop");};
 }
 function addProductForm(){
  sellerPanel.innerHTML='<h3>Add Product</h3><form id="addProductForm" class="seller-form"><label>Product name *<input name="name" required></label><label>Price *<input name="price" type="number" min="0" step="0.01" required></label><label>Old price<input name="old_price" type="number" min="0" step="0.01"></label><label>Image *<input name="image" type="file" accept="image/*" required></label><label>Category<input name="categories"></label><label>Brand<input name="brand"></label><label>Color<input name="color"></label><label>Size<input name="size"></label><label>Features<input name="features"></label><label>Description<textarea name="description"></textarea></label><button class="button button-primary">Upload Product</button><p id="sellerMsg"></p></form>';
