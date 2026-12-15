@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover local shops and products on WAHII Local Market.">
+  <meta name="theme-color" content="#fffaf5">
+  <title>WAHII Local Market | Discover Local Shops</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="WAHII Local Market home">
+      <span class="brand-mark">W</span>
+      <span>WAHII <small>LOCAL MARKET</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#categories">Categories</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="button button-light" type="button" id="signInButton">Sign in</button>
+      <button class="button button-primary" type="button" id="openShopButton">Open your shop</button>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">YOUR NEIGHBOURHOOD, ONLINE</span>
+        <h1>Find something<br><em>you’ll love.</em></h1>
+        <p>Explore products from local sellers, discover new shops, and connect directly with the people behind them.</p>
+        <form class="search-bar" id="searchForm" role="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search products or shops..." aria-label="Search products or shops">
+          <button class="button button-primary" type="submit">Search</button>
+        </form>
+        <div class="hero-note"><span class="note-dot"></span> Shop local. Connect directly.</div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a local shopping bag">
+        <div class="art-circle circle-one"></div>
+        <div class="art-circle circle-two"></div>
+        <div class="shopping-bag"><div class="bag-handle"></div><span>W</span></div>
+        <div class="art-card card-top"><b>Local finds</b><small>Made for your everyday</small></div>
+        <div class="art-card card-bottom"><span class="mini-spark">✦</span><b>Shop nearby</b></div>
+      </div>
+    </section>
+
+    <section class="section categories-section" id="categories">
+      <div class="section-heading">
+        <div><span class="eyebrow">EXPLORE</span><h2>Browse by category</h2></div>
+        <span class="muted">Find just what you need</span>
+      </div>
+      <div class="category-grid">
+        <a class="category-tile peach" href="#products"><span>👕</span><b>Fashion</b></a>
+        <a class="category-tile mint" href="#products"><span>🏠</span><b>Home & Living</b></a>
+        <a class="category-tile lilac" href="#products"><span>💻</span><b>Electronics</b></a>
+        <a class="category-tile butter" href="#products"><span>💄</span><b>Beauty</b></a>
+        <a class="category-tile sky" href="#products"><span>🎒</span><b>Accessories</b></a>
+        <a class="category-tile rose" href="#products"><span>🧸</span><b>Other</b></a>
+      </div>
+    </section>
+
+    <section class="section products-section" id="products">
+      <div class="section-heading">
+        <div><span class="eyebrow">THE MARKETPLACE</span><h2>Discover local products</h2></div>
+        <span class="muted" id="searchStatus">New finds from local shops</span>
+      </div>
+      <div class="empty-market">
+        <div class="empty-icon">✦</div>
+        <h3>Your local marketplace is getting ready</h3>
+        <p>Products from registered shops will appear here. Sellers will be able to create a shop and add their products soon.</p>
+      </div>
+    </section>
+
+    <section class="seller-banner" id="how-it-works">
+      <div><span class="eyebrow">HAVE SOMETHING TO SELL?</span><h2>Your shop deserves<br>a place to shine.</h2><p>Create your shop, add products, and let customers contact you directly on WhatsApp.</p></div>
+      <button class="button button-dark" type="button" id="sellerBannerButton">Become a seller <span>→</span></button>
+      <div class="banner-decoration">W</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">W</span><span>WAHII <small>LOCAL MARKET</small></span></a>
+    <p>Discover local. Shop with confidence.</p>
+    <span>© <span id="year"></span> WAHII Local Market</span>
+  </footer>
+
+  <dialog class="auth-dialog" id="authDialog">
+    <form method="dialog" class="dialog-close-row"><button class="close-button" aria-label="Close">×</button></form>
+    <span class="eyebrow">WELCOME TO WAHII</span>
+    <h2 id="authTitle">Sign in</h2>
+    <p class="dialog-copy">Account registration and secure sign-in will be available when the authentication service is connected.</p>
+    <button class="button button-primary full-width" id="closeDialogButton" type="button">Got it</button>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
