@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WAHII Local Market — Create your account</title>
+<meta name="description" content="Create your WAHII Local Market account and discover local shops.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#292820;--muted:#77766e;--paper:#fbf8f1;--card:#fffdf8;--peach:#e9a477;--peach2:#f5d7c1;--sage:#9aa58a;--line:#e9e2d7;--danger:#a43c32;--success:#39734c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 5%,#f5e5d6 0,transparent 32%),var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:26px}
+.shell{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 24px 70px #55432a12;min-height:610px}
+.brand{padding:54px 46px;background:linear-gradient(145deg,#f3dfce,#f8eee2 55%,#e8ebdf);display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.08em;font-size:19px}.mark{width:42px;height:42px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-size:23px}
+.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:750;color:#827568}.brand h1{font-family:Georgia,serif;font-size:clamp(38px,5vw,58px);line-height:1.04;font-weight:500;margin:16px 0}.brand p{color:#68655c;line-height:1.7;max-width:360px}.decor{font-family:Georgia,serif;font-size:14px;color:#81796d;border-top:1px solid #d9cabc;padding-top:18px}
+.panel{padding:48px clamp(25px,5vw,58px);display:flex;flex-direction:column;justify-content:center}.mobile-logo{display:none}.switch{display:flex;gap:8px;padding:5px;background:#f3efe7;border-radius:13px;margin-bottom:32px}.switch button{flex:1;border:0;background:transparent;padding:12px;border-radius:9px;color:var(--muted);font-weight:700;cursor:pointer}.switch button.active{background:white;color:var(--ink);box-shadow:0 2px 8px #0000000a}
+h2{font-family:Georgia,serif;font-weight:500;font-size:34px;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 26px}
+label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f47}input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:14px 14px;font-size:15px;color:var(--ink);outline:none}input:focus{border-color:var(--peach);box-shadow:0 0 0 3px #e9a47725}
+.primary{width:100%;border:0;border-radius:11px;background:var(--ink);color:white;padding:15px;font-size:14px;font-weight:750;cursor:pointer;margin-top:22px}.primary:hover{background:#484538}.primary:disabled{opacity:.6;cursor:wait}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px;text-align:center}.message{display:none;border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.55;margin:15px 0}.message.show{display:block}.message.error{background:#f9e9e5;color:var(--danger)}.message.ok{background:#eaf3e9;color:var(--success)}
+.linkbtn{border:0;background:none;color:#8c5a3c;font-weight:750;cursor:pointer;padding:10px}.success-icon{width:58px;height:58px;border-radius:50%;background:#eaf3e9;color:var(--success);display:grid;place-items:center;font-size:28px;margin-bottom:18px}
+@media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:0;border-radius:22px}.brand{display:none}.panel{padding:30px 24px}.mobile-logo{display:flex;margin-bottom:28px}.panel h2{font-size:31px}}
+</style></head>
+<body>
+<main class="shell">
+<section class="brand"><div class="logo"><span class="mark">W</span><span>WAHII LOCAL MARKET</span></div><div><div class="eyebrow">Your neighbourhood, online</div><h1>Good finds.<br>Closer to home.</h1><p>Discover local shops, explore products and connect directly with the people behind them.</p></div><div class="decor">Shop local. Connect directly.</div></section>
+<section class="panel">
+<div class="mobile-logo logo"><span class="mark">W</span><span>WAHII LOCAL MARKET</span></div>
+<div class="switch"><button id="tabSignup" class="active" type="button">Create Account</button><button id="tabLogin" type="button">Log In</button></div>
+<div id="signupView"><h2>Create your account</h2><p class="sub">Join your local marketplace in just a moment.</p>
+<form id="signupForm">
+<label for="fullName">Full name</label><input id="fullName" autocomplete="name" required maxlength="70" placeholder="Your full name">
+<label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+<label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+<label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter password again">
+<div id="signupMsg" class="message" role="status"></div><button class="primary" id="signupSubmit" type="submit">Create Account</button>
+</form><p class="note">By creating an account, you agree to use WAHII Local Market respectfully.</p></div>
+<div id="loginView" hidden><h2>Welcome back</h2><p class="sub">Log in to continue to WAHII Local Market.</p>
+<form id="loginForm"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"><div id="loginMsg" class="message" role="status"></div><button class="primary" id="loginSubmit" type="submit">Log In</button></form><p class="note">Haven't joined yet? <button class="linkbtn" id="goSignup" type="button">Create an account</button></p></div>
+<div id="verifyView" hidden><div class="success-icon">✓</div><h2>Account created!</h2><p class="sub">Your WAHII Local Market account has been created. Please open the verification email we sent you and click the confirmation link. After verifying, return here and log in.</p><div id="verifyEmail" class="message ok show"></div><button class="primary" id="toLogin" type="button">Continue to Log In</button><button class="linkbtn" id="resendEmail" type="button">Resend verification email</button><div id="resendMsg" class="message" role="status"></div></div>
+<div id="signedInView" hidden><div class="success-icon">✓</div><h2>You're logged in</h2><p class="sub" id="signedInEmail"></p><button class="primary" id="signOut" type="button">Log Out</button></div>
+</section></main>
+<script>
+(() => {
+ const SUPABASE_URL = "https://tkdanowacjpxitetxycz.supabase.co";
+ const SUPABASE_KEY = "sb_publishable_TvPU7-iH-Ry-_PpcZs1L7g_kvqdwEoK";
+ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ const $ = id => document.getElementById(id);
+ let lastEmail = "";
+ function show(view){["signupView","loginView","verifyView","signedInView"].forEach(id=>$(id).hidden=id!==view);$("tabSignup").classList.toggle("active",view==="signupView");$("tabLogin").classList.toggle("active",view==="loginView");$("tabSignup").hidden=view==="verifyView"||view==="signedInView";$("tabLogin").hidden=view==="verifyView"||view==="signedInView";}
+ function msg(id,text,type){const el=$(id);el.textContent=text;el.className="message show "+type;}
+ function clear(id){$(id).className="message";}
+ $("tabSignup").onclick=()=>show("signupView");$("tabLogin").onclick=()=>show("loginView");$("goSignup").onclick=()=>show("signupView");$("toLogin").onclick=()=>show("loginView");
+ $("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();clear("signupMsg");
+  const name=$("fullName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value,confirm=$("confirmPassword").value;
+  if(password!==confirm){msg("signupMsg","Passwords do not match. Please check both fields.","error");return;}
+  if(password.length<8){msg("signupMsg","Password must be at least 8 characters.","error");return;}
+  $("signupSubmit").disabled=true;$("signupSubmit").textContent="Creating account…";
+  try{
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:window.location.href.split("#")[0]}});
+   if(error)throw error;
+   if(data.session){msg("signupMsg","Account created and signed in.","ok");$("signedInEmail").textContent=email;show("signedInView");}
+   else{lastEmail=email;$("verifyEmail").textContent="Verification email sent to "+email;show("verifyView");}
+  }catch(err){msg("signupMsg",err.message||"Could not create account. Please try again.","error");}
+  finally{$("signupSubmit").disabled=false;$("signupSubmit").textContent="Create Account";}
+ });
+ $("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();clear("loginMsg");$("loginSubmit").disabled=true;$("loginSubmit").textContent="Logging in…";
+  try{const {data,error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;if(!data.user.email_confirmed_at){await client.auth.signOut();throw new Error("Please verify your email before logging in. Check your inbox.");}$("signedInEmail").textContent=data.user.email;show("signedInView");}
+  catch(err){msg("loginMsg",err.message||"Login failed. Check your email and password.","error");}
+  finally{$("loginSubmit").disabled=false;$("loginSubmit").textContent="Log In";}
+ });
+ $("resendEmail").onclick=async()=>{clear("resendMsg");if(!lastEmail){msg("resendMsg","Please create your account again to request a verification email.","error");return;}const {error}=await client.auth.resend({type:"signup",email:lastEmail,options:{emailRedirectTo:window.location.href.split("#")[0]}});if(error)msg("resendMsg",error.message,"error");else msg("resendMsg","A new verification email has been sent.","ok");};
+ $("signOut").onclick=async()=>{await client.auth.signOut();show("loginView");};
+ client.auth.onAuthStateChange((_event,session)=>{if(session){$("signedInEmail").textContent=session.user.email;show("signedInView");}});
+ client.auth.getSession().then(({data})=>{if(data.session){$("signedInEmail").textContent=data.session.user.email;show("signedInView");}});
+})();
+</script></body></html>
