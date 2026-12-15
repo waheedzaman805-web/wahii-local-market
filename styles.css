@@ -86,3 +86,5 @@ body.auth-required>#authDialog[open]{display:block!important}
 
 /* Authentication fallback: keep the sign-in screen visible even if app JavaScript fails to start. */
 body.auth-required>#authDialog[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;max-height:calc(100dvh - 32px);overflow:auto;z-index:9999}
+
+.account-profile{display:flex;align-items:center;gap:14px;padding:18px 0}.account-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#f7d9c8;color:#9a5638;font:700 26px Georgia}.account-profile h3{margin:0 0 4px;font-size:17px}.account-profile p{margin:0}.account-details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:4px 0 18px}.account-details p{display:flex;flex-direction:column;gap:5px;padding:8px 0;margin:0;font-size:13px}.account-details strong{font-size:11px;color:var(--muted)}
