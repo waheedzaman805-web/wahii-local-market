@@ -45,9 +45,17 @@ function openDialog(mode = "signin") {
   if (!dialog.open && typeof dialog.showModal === "function") dialog.showModal();
 }
 document.getElementById("sellerBannerButton")?.addEventListener("click", () => currentUser ? openSellerDashboard() : openDialog("signup"));
-// The account-mode button uses a direct HTML fallback handler so it still responds if app initialization is delayed.
+// Keep the form state synchronized with the visible sign-in / sign-up mode.
+window.addEventListener("wahii:authmodechange", () => {
+  setAuthMode(window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin");
+});
+switchButton?.addEventListener("click", () => {
+  const requestedMode = window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin";
+  setAuthMode(requestedMode);
+});
 
 form?.addEventListener("submit", async (event) => {
+  authMode = window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin";
   event.preventDefault();
   if (!supabase) {
     setMessage("Authentication service is not available. Refresh the page and try again.", true);
