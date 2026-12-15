@@ -46,3 +46,23 @@
 
 /* Mobile account controls: keep authentication actions visible on every phone */
 @media(max-width:650px){.site-header{display:flex!important;flex-wrap:wrap!important;align-items:center!important}.site-header #headerActions{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;order:3!important;flex:0 0 100%!important;width:100%!important;min-height:48px!important;padding:8px 0 4px!important;gap:10px!important}.site-header #headerActions button{display:inline-flex!important;visibility:visible!important;opacity:1!important;flex:1 1 0!important;min-height:44px!important;align-items:center!important;justify-content:center!important}.site-header #menuToggle{display:block!important;visibility:visible!important;opacity:1!important;order:2!important;margin-left:auto!important}.site-header .main-nav{order:4!important}.site-header.nav-open .main-nav{display:flex!important}}
+
+
+/* WAHII navigation: all page links live inside the three-line menu */
+.site-header{position:relative;z-index:50}
+.site-header .main-nav{display:none!important}
+.site-header .menu-toggle{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;order:2;margin-left:auto;width:46px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:25px;line-height:1;cursor:pointer;position:relative;z-index:60}
+.site-header #headerActions{display:flex;order:3;align-items:center}
+.site-header #headerActions .button{white-space:nowrap}
+.site-header.nav-open .main-nav{display:flex!important;position:absolute;top:calc(100% - 2px);left:0;right:0;z-index:55;flex-direction:column;align-items:stretch;gap:0;padding:9px 18px 15px;background:#fffdf9;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;box-shadow:0 16px 28px #30251a1a}
+.site-header.nav-open .main-nav a{display:block;padding:13px 10px;border-bottom:1px solid #f0e9e1;color:var(--ink);font-size:14px;text-decoration:none}
+.site-header.nav-open .main-nav a:last-child{border-bottom:0}
+.account-head-actions{display:flex;align-items:center;gap:12px}
+.account-signout{border:0;background:#f5f1eb;color:#55574f;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:700;cursor:pointer}
+@media(max-width:650px){
+ .site-header{display:flex!important;flex-wrap:wrap!important;align-items:center!important}
+ .site-header #menuToggle{order:2!important;margin-left:auto!important;flex:0 0 44px!important}
+ .site-header #headerActions{display:flex!important;order:3!important;flex:0 0 100%!important;width:100%!important;min-height:48px!important;padding:8px 0 4px!important}
+ .site-header #headerActions .button{display:inline-flex!important;flex:1 1 100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important}
+ .site-header.nav-open .main-nav{position:static!important;order:4!important;flex:0 0 100%!important;width:100%!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;margin-top:8px}
+}
