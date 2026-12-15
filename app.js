@@ -153,8 +153,7 @@ document.getElementById("menuMyAccount")?.addEventListener("click",()=>{
 });
 document.getElementById("menuShop")?.addEventListener("click",()=>{
  closeMenu();
- document.getElementById("marketSearch")?.scrollIntoView({behavior:"smooth",block:"start"});
- shopInput?.focus();
+ if(currentUser)openSellerDashboard();else openDialog("signin");
 });
 document.getElementById("menuMyShop")?.addEventListener("click",()=>{
  closeMenu();
