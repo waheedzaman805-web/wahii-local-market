@@ -47,6 +47,12 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
  const SUPABASE_URL = "https://tkdanowacjpxitetxycz.supabase.co";
  const SUPABASE_KEY = "sb_publishable_TvPU7-iH-Ry-_PpcZs1L7g_kvqdwEoK";
  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ const recoveryFromUrl = (() => {
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const query = new URLSearchParams(window.location.search);
+  return hash.get("type") === "recovery" || query.get("type") === "recovery" || query.has("code");
+ })();
+ let recoveryMode = recoveryFromUrl;
  const $ = id => document.getElementById(id);
  let lastEmail = "";
  function show(view){["signupView","loginView","verifyView","resetRequestView","resetPasswordView","signedInView"].forEach(id=>$(id).hidden=id!==view);$("tabSignup").classList.toggle("active",view==="signupView");$("tabLogin").classList.toggle("active",view==="loginView");$("tabSignup").hidden=view==="verifyView"||view==="resetRequestView"||view==="resetPasswordView"||view==="signedInView";$("tabLogin").hidden=view==="verifyView"||view==="resetRequestView"||view==="resetPasswordView"||view==="signedInView";}
@@ -77,8 +83,14 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
  $("resetRequestForm").addEventListener("submit",async e=>{e.preventDefault();clear("resetRequestMsg");$("resetRequestSubmit").disabled=true;$("resetRequestSubmit").textContent="Sending…";try{const email=$("resetEmail").value.trim();const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split("#")[0]});if(error)throw error;msg("resetRequestMsg","If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.","ok");}catch(err){msg("resetRequestMsg",err.message||"Could not send reset email. Please try again.","error");}finally{$("resetRequestSubmit").disabled=false;$("resetRequestSubmit").textContent="Send Reset Link";}});
  $("resetPasswordForm").addEventListener("submit",async e=>{e.preventDefault();clear("resetPasswordMsg");const p=$("newPassword").value,pc=$("newPasswordConfirm").value;if(p.length<8){msg("resetPasswordMsg","Password must be at least 8 characters.","error");return;}if(p!==pc){msg("resetPasswordMsg","The passwords do not match.","error");return;}$("resetPasswordSubmit").disabled=true;$("resetPasswordSubmit").textContent="Saving…";try{const {error}=await client.auth.updateUser({password:p});if(error)throw error;msg("resetPasswordMsg","Your password has been updated. You can now log in with your new password.","ok");await client.auth.signOut();setTimeout(()=>show("loginView"),900);}catch(err){msg("resetPasswordMsg",err.message||"Could not update password. Please open the latest reset email link.","error");}finally{$("resetPasswordSubmit").disabled=false;$("resetPasswordSubmit").textContent="Save New Password";}});
  $("resendEmail").onclick=async()=>{clear("resendMsg");if(!lastEmail){msg("resendMsg","Please create your account again to request a verification email.","error");return;}const {error}=await client.auth.resend({type:"signup",email:lastEmail,options:{emailRedirectTo:window.location.href.split("#")[0]}});if(error)msg("resendMsg",error.message,"error");else msg("resendMsg","A new verification email has been sent.","ok");};
- $("signOut").onclick=async()=>{await client.auth.signOut();show("loginView");};
- client.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){show("resetPasswordView");return;}if(session){$("signedInEmail").textContent=session.user.email;show("signedInView");}});
- client.auth.getSession().then(({data})=>{if(data.session){$("signedInEmail").textContent=data.session.user.email;show("signedInView");}});
+ $("signOut").onclick=async()=>{recoveryMode=false;await client.auth.signOut();show("loginView");};
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){recoveryMode=true;show("resetPasswordView");return;}
+  if(session && !recoveryMode){$("signedInEmail").textContent=session.user.email;show("signedInView");}
+ });
+ client.auth.getSession().then(({data,error})=>{
+  if(recoveryMode){show("resetPasswordView");return;}
+  if(!error && data.session){$("signedInEmail").textContent=data.session.user.email;show("signedInView");}
+ });
 })();
 </script></body></html>
