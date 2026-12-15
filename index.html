@@ -133,6 +133,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
   return hash.get("type") === "recovery" || query.get("type") === "recovery" || query.has("code");
  })();
  let recoveryMode = recoveryFromUrl;
+ if(!recoveryMode) enterPublicSite();
  let lastEmail = "";
  function show(view){document.body.style.display="grid";document.body.style.padding="26px";$("appView").style.display="none";authShell.style.display="grid";["signupView","loginView","verifyView","resetRequestView","resetPasswordView","signedInView"].forEach(id=>$(id).hidden=id!==view);$("tabSignup").classList.toggle("active",view==="signupView");$("tabLogin").classList.toggle("active",view==="loginView");$("tabSignup").hidden=view==="verifyView"||view==="resetRequestView"||view==="resetPasswordView"||view==="signedInView";$("tabLogin").hidden=view==="verifyView"||view==="resetRequestView"||view==="resetPasswordView"||view==="signedInView";}
  function msg(id,text,type){const el=$(id);el.textContent=text;el.className="message show "+type;}
