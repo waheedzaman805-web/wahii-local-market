@@ -57,21 +57,23 @@ window.addEventListener("wahii:authmodechange", () => {
   setAuthMode(window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin");
 });
 switchButton?.addEventListener("click", () => {
-  const requestedMode = window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin";
-  setAuthMode(requestedMode);
+  setAuthMode(authMode === "signup" ? "signin" : "signup");
 });
 
 form?.addEventListener("submit", async (event) => {
-  authMode = window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin";
   event.preventDefault();
+  authMode = window.WAHII_AUTH_MODE === "signup" ? "signup" : "signin";
+
   if (!supabase) {
-    setMessage("Authentication service is not available. Refresh the page and try again.", true);
+    setMessage("Authentication service did not load. Check your internet connection, then refresh the page.", true);
     return;
   }
+
   const fullName = document.getElementById("signupName")?.value.trim() || "";
   const username = document.getElementById("signupUsername")?.value.trim().toLowerCase() || "";
   const email = document.getElementById("authEmail")?.value.trim();
-  const password = document.getElementById("authPassword")?.value;
+  const password = document.getElementById("authPassword")?.value || "";
+
   if (authMode === "signup" && (fullName.length < 2 || !/^[a-z0-9_]{3,20}$/.test(username))) {
     setMessage("Enter your full name and a username (3–20 letters, numbers or underscores).", true);
     return;
@@ -80,12 +82,15 @@ form?.addEventListener("submit", async (event) => {
     setMessage("Enter a valid email and a password with at least 6 characters.", true);
     return;
   }
+
   if (submit) {
     submit.disabled = true;
     submit.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
   }
+
   try {
-    const result = authMode === "signup"
+    const isSignup = authMode === "signup";
+    const result = isSignup
       ? await supabase.auth.signUp({
           email,
           password,
@@ -95,23 +100,49 @@ form?.addEventListener("submit", async (event) => {
           }
         })
       : await supabase.auth.signInWithPassword({ email, password });
+
     if (result.error) throw result.error;
-    if (authMode === "signup" && !result.data.session) {
-      const savedEmail = email;
-      form.reset();
-      document.getElementById("authEmail").value = savedEmail;
-      setAuthMode("signin");
-      setMessage("Your account has been created. Open the confirmation email sent to " + savedEmail + ", tap its verification link, then sign in here. The verification link will return you to WAHII.");
-    } else {
-      await refreshAccount();
-      if (!currentUser) throw new Error("Sign-in did not create an active session. If you have not verified your email, open the confirmation link first.");
+
+    const authUser = result.data?.user;
+    if (isSignup && authUser?.identities && authUser.identities.length === 0) {
       form.reset();
       setAuthMode("signin");
-      dialog?.close();
-      loadMarketplace().catch(error => console.error("Marketplace loading failed:", error));
+      document.getElementById("authEmail").value = email;
+      setMessage("An account with this email may already exist. Please sign in instead, or use another email address.");
+      return;
     }
+
+    if (isSignup && !authUser?.email_confirmed_at) {
+      if (result.data?.session) await supabase.auth.signOut();
+      form.reset();
+      document.getElementById("authEmail").value = email;
+      setAuthMode("signin");
+      setMessage("Your account has been created. A verification email has been requested for " + email + ". Open that email and click its confirmation link. After verification, return here and sign in.");
+      return;
+    }
+
+    if (!authUser?.email_confirmed_at) {
+      await supabase.auth.signOut();
+      throw new Error("Please verify your email address using the confirmation link before signing in.");
+    }
+
+    await refreshAccount();
+    if (!currentUser || !currentUser.email_confirmed_at) {
+      await supabase.auth.signOut();
+      throw new Error("Your email must be verified before you can open the marketplace.");
+    }
+
+    form.reset();
+    setAuthMode("signin");
+    if (dialog?.open) dialog.close();
+    await loadMarketplace();
   } catch (error) {
-    setMessage(error.message || "Something went wrong. Please try again.", true);
+    const detail = error?.message || "Something went wrong. Please try again.";
+    if (/email not confirmed|email_not_confirmed/i.test(detail)) {
+      setMessage("Your email is not verified yet. Open the confirmation email, click its link, then sign in again.", true);
+    } else {
+      setMessage(detail, true);
+    }
   } finally {
     if (submit) {
       submit.disabled = false;
