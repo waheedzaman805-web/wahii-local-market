@@ -15,7 +15,8 @@ let supabase = null;
 if (window.supabase?.createClient && window.WAHII_SUPABASE_URL && window.WAHII_SUPABASE_PUBLISHABLE_KEY) {
   supabase = window.supabase.createClient(
     window.WAHII_SUPABASE_URL,
-    window.WAHII_SUPABASE_PUBLISHABLE_KEY
+    window.WAHII_SUPABASE_PUBLISHABLE_KEY,
+    { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: "pkce" } }
   );
 }
 
@@ -199,10 +200,35 @@ supabase?.auth.onAuthStateChange((event, session) => {
  }
 });
 (async () => {
-  await refreshAccount();
-  if (!currentUser) openDialog("signin");
-  else if (dialog?.open) dialog.close();
+  try {
+    // Supabase completes the email-confirmation redirect during client initialization.
+    // Re-read the session after initialization so a verified user lands on the homepage.
+    await supabase?.auth.getSession();
+    await refreshAccount();
+    if (!currentUser) openDialog("signin");
+    else {
+      if (dialog?.open) dialog.close();
+      loadMarketplace().catch(error => console.error("Marketplace loading failed:", error));
+    }
+  } catch (error) {
+    console.error("WAHII authentication initialization failed:", error);
+    openDialog("signin");
+    setMessage("We could not restore your account session. Please refresh the page and sign in again. " + (error.message || ""), true);
+  }
 })();
+
+// Some mobile browsers restore the page after opening an email link without a full reload.
+window.addEventListener("pageshow", async () => {
+  try {
+    await refreshAccount();
+    if (currentUser) {
+      if (dialog?.open) dialog.close();
+      loadMarketplace().catch(error => console.error("Marketplace loading failed:", error));
+    }
+  } catch (error) {
+    console.error("WAHII session restore failed:", error);
+  }
+});
 
 const menuToggle = document.getElementById("menuToggle");
 const siteHeader = document.querySelector(".site-header");
