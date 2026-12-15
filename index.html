@@ -29,6 +29,7 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
 <div id="signupView"><h2>Create your account</h2><p class="sub">Join your local marketplace in just a moment.</p>
 <form id="signupForm">
 <label for="fullName">Full name</label><input id="fullName" autocomplete="name" required maxlength="70" placeholder="Your full name">
+<label for="signupUsername">Username</label><input id="signupUsername" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="Choose a username (3–24 letters, numbers or _)">
 <label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com">
 <label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
 <label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter password again">
@@ -54,12 +55,13 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
  $("tabSignup").onclick=()=>show("signupView");$("tabLogin").onclick=()=>show("loginView");$("goSignup").onclick=()=>show("signupView");$("toLogin").onclick=()=>show("loginView");$("forgotLink").onclick=()=>{$("resetEmail").value=$("loginEmail").value.trim();clear("resetRequestMsg");show("resetRequestView");};$("backToLogin").onclick=()=>show("loginView");
  $("signupForm").addEventListener("submit",async e=>{
   e.preventDefault();clear("signupMsg");
-  const name=$("fullName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value,confirm=$("confirmPassword").value;
+  const name=$("fullName").value.trim(),username=$("signupUsername").value.trim().toLowerCase(),email=$("signupEmail").value.trim(),password=$("signupPassword").value,confirm=$("confirmPassword").value;
+  if(!/^[a-z0-9_]{3,24}$/.test(username)){msg("signupMsg","Username must be 3–24 characters and use only letters, numbers or underscores.","error");return;}
   if(password!==confirm){msg("signupMsg","Passwords do not match. Please check both fields.","error");return;}
   if(password.length<8){msg("signupMsg","Password must be at least 8 characters.","error");return;}
   $("signupSubmit").disabled=true;$("signupSubmit").textContent="Creating account…";
   try{
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:window.location.href.split("#")[0]}});
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name,username:username},emailRedirectTo:window.location.href.split("#")[0]}});
    if(error)throw error;
    if(data.session){msg("signupMsg","Account created and signed in.","ok");$("signedInEmail").textContent=email;show("signedInView");}
    else{lastEmail=email;$("verifyEmail").textContent="Verification email sent to "+email;show("verifyView");}
