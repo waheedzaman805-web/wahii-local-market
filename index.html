@@ -106,7 +106,6 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
  function enterMarketplace(user){window.wahiiUser=user;$("adminNav").hidden=user.app_metadata?.role!=="admin";authShell.style.display="none";document.body.style.display="block";document.body.style.padding="0";$("appView").style.display="block";$("publicAuthActions").style.display="none";$("navLogout").style.display="inline-block";renderMarketPage("home");}
  function enterPublicSite(){window.wahiiUser=null;$("adminNav").hidden=true;authShell.style.display="none";document.body.style.display="block";document.body.style.padding="0";$("appView").style.display="block";$("publicAuthActions").style.display="flex";$("navLogout").style.display="none";renderMarketPage("home");}
  document.addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(!b)return;closeDrawer();show(b.dataset.auth==="signup"?"signupView":"loginView");});
- const marketProducts=[["🧵","Traditional Handcrafted Shawl","Local craft · Bannu"],["🍯","Pure Local Honey","Food · KPK"],["👞","Handmade Peshawari Chappal","Fashion · KPK"],["🏺","Handmade Home Decor","Home · Local"]];
  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function waLink(v){let n=String(v||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="92"+n.slice(1);return "https://wa.me/"+n;}
  function productCard(p){const price=Number(p.price||0),pics=(p.product_images||[]).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),gallery=pics.length?pics.map(x=>'<img src="'+esc(x.image_url)+'" alt="'+esc(p.product_name)+'">').join(""):(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':""),isOwner=!!(window.wahiiUser&&p.owner_id===window.wahiiUser.id);return '<article class="product-tile">'+(gallery?'<div class="product-gallery">'+gallery+'</div>':'<div class="product-emoji">📦</div>')+'<h3>'+esc(p.product_name)+'</h3><div class="product-price">Rs. '+price.toLocaleString("en-PK")+'</div><a class="seller-link" href="'+waLink(p.whatsapp)+'" target="_blank" rel="noopener">Chat with seller on WhatsApp</a>'+(isOwner?'<button class="delete-product-btn" type="button" data-delete-product="'+esc(p.id)+'">Delete Product</button>':"")+'</article>';}
@@ -187,9 +186,9 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
 
  async function loadPublicProducts(search="",targetId="marketProducts"){
   const target=$(targetId);if(!target)return;target.innerHTML='<div class="empty-state">Loading products…</div>';
-  let q=client.from("products").select("id,product_name,category,description,whatsapp,image_url,price,offer_price,created_at,product_images(image_url,sort_order)").order("created_at",{ascending:false});
+  let q=client.from("products").select("id,owner_id,product_name,category,description,whatsapp,image_url,price,offer_price,created_at,product_images(image_url,sort_order)").order("created_at",{ascending:false});
   if(search){const term=search.replace(/[%_,]/g," ");q=q.or("product_name.ilike.%"+term+"%,category.ilike.%"+term+"%,description.ilike.%"+term+"%");}
-  const {data,error}=await q.limit(100);if(!$("marketProducts"))return;
+  const {data,error}=await q.limit(100);if(!$(targetId))return;
   target.innerHTML=error?'<div class="empty-state">Could not load products. Please refresh.</div>':data&&data.length?data.map(productCard).join(""):'<div class="empty-state">No products have been added yet.</div>';
  }
  async function loadMyShop(){
