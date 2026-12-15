@@ -29,7 +29,8 @@ function setAuthMode(mode) {
   authMode = mode;
   if (title) title.textContent = mode === "signup" ? "Create your account" : "Sign in";
   if (submit) submit.textContent = mode === "signup" ? "Create account" : "Sign in";
-  if (switchText) switchText.firstChild.textContent = mode === "signup" ? "Already have an account? " : "New to WAHII? ";
+  const switchPrefix = document.getElementById("authSwitchPrefix");
+  if (switchPrefix) switchPrefix.textContent = mode === "signup" ? "Already have an account? " : "New to WAHII? ";
   if (switchButton) switchButton.textContent = mode === "signup" ? "Sign in" : "Create an account";
   const password = document.getElementById("authPassword");
   if (password) password.autocomplete = mode === "signup" ? "new-password" : "current-password";
@@ -43,7 +44,11 @@ function openDialog(mode = "signin") {
   if (!dialog.open && typeof dialog.showModal === "function") dialog.showModal();
 }
 document.getElementById("sellerBannerButton")?.addEventListener("click", () => currentUser ? openSellerDashboard() : openDialog("signup"));
-switchButton?.addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
+switchButton?.addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  setAuthMode(authMode === "signin" ? "signup" : "signin");
+});
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
