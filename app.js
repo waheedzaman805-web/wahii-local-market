@@ -40,10 +40,9 @@ function openDialog(mode = "signin") {
   if (!dialog) return;
   setAuthMode(mode);
   if (!supabase) setMessage("Authentication could not load. Check your internet connection and refresh the page.", true);
-  if (typeof dialog.showModal === "function") dialog.showModal();
+  if (!dialog.open && typeof dialog.showModal === "function") dialog.showModal();
 }
 document.getElementById("sellerBannerButton")?.addEventListener("click", () => currentUser ? openSellerDashboard() : openDialog("signup"));
-document.getElementById("closeDialogButton")?.addEventListener("click", () => dialog?.close());
 switchButton?.addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 
 form?.addEventListener("submit", async (event) => {
@@ -164,7 +163,7 @@ supabase?.auth.onAuthStateChange(async (_event, session) => {
 });
 (async()=>{
  await refreshAccount();
- if(!currentUser)openDialog("signup");
+ if(!currentUser)openDialog("signup"); else if(dialog?.open)dialog.close();
 })();
 
 const menuToggle = document.getElementById("menuToggle");
