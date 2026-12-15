@@ -19,7 +19,8 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
 .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px;text-align:center}.message{display:none;border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.55;margin:15px 0}.message.show{display:block}.message.error{background:#f9e9e5;color:var(--danger)}.message.ok{background:#eaf3e9;color:var(--success)}
 .linkbtn{border:0;background:none;color:#8c5a3c;font-weight:750;cursor:pointer;padding:10px}.forgot-row{text-align:right;margin-top:8px}.forgot-row .linkbtn{padding:4px 0;font-size:12px}.success-icon{width:58px;height:58px;border-radius:50%;background:#eaf3e9;color:var(--success);display:grid;place-items:center;font-size:28px;margin-bottom:18px}
 @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:0;border-radius:22px}.brand{display:none}.panel{padding:30px 24px}.mobile-logo{display:flex;margin-bottom:28px}.panel h2{font-size:31px}}
-.marketgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}.marketgrid>div{background:#fffdf8;border:1px solid #e9e2d7;border-radius:15px;padding:20px}.marketpanel{background:#fffdf8;border:1px solid #e9e2d7;border-radius:20px;padding:28px;line-height:1.7}@media(max-width:650px){header nav{float:none!important;margin-top:12px;gap:5px!important}header nav button{padding:7px;font-size:12px}}\n</style></head>
+.marketgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}.marketgrid>div{background:#fffdf8;border:1px solid #e9e2d7;border-radius:15px;padding:20px}.marketpanel{background:#fffdf8;border:1px solid #e9e2d7;border-radius:20px;padding:28px;line-height:1.7}@media(max-width:650px){header nav{float:none!important;margin-top:12px;gap:5px!important}header nav button{padding:7px;font-size:12px}}
+</style></head>
 <body>
 <main class="shell">
 <section class="brand"><div class="logo"><span class="mark">W</span><span>WAHII LOCAL MARKET</span></div><div><div class="eyebrow">Your neighbourhood, online</div><h1>Good finds.<br>Closer to home.</h1><p>Discover local shops, explore products and connect directly with the people behind them.</p></div><div class="decor">Shop local. Connect directly.</div></section>
@@ -48,6 +49,8 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
  const SUPABASE_URL = "https://tkdanowacjpxitetxycz.supabase.co";
  const SUPABASE_KEY = "sb_publishable_TvPU7-iH-Ry-_PpcZs1L7g_kvqdwEoK";
  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ const $ = id => document.getElementById(id);
+ const authShell=document.querySelector(".shell");
 
  function enterMarketplace(user){window.wahiiUser=user;authShell.style.display="none";document.body.style.display="block";document.body.style.padding="0";$("appView").style.display="block";renderMarketPage("home");}
  const marketProducts=[["🧵","Traditional Handcrafted Shawl","Local craft · Bannu"],["🍯","Pure Local Honey","Food · KPK"],["👞","Handmade Peshawari Chappal","Fashion · KPK"],["🏺","Handmade Home Decor","Home · Local"]];
@@ -61,13 +64,13 @@ label{display:block;font-size:12px;font-weight:750;margin:15px 0 7px;color:#514f
  $("pageContent").innerHTML=html;document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>renderMarketPage(b.dataset.page));
  if($("marketSearchBtn"))$("marketSearchBtn").onclick=()=>{let q=$("marketSearch").value.toLowerCase(),found=marketProducts.filter(p=>p.join(" ").toLowerCase().includes(q));$("marketProducts").innerHTML=found.map(p=>'<article class="marketpanel">'+p[0]+' '+p[1]+'<p>'+p[2]+'</p></article>').join("")||"No matching sample products.";};}
  async function marketLogout(){await client.auth.signOut();window.wahiiUser=null;$("appView").style.display="none";document.body.style.display="grid";document.body.style.padding="26px";authShell.style.display="grid";recoveryMode=false;show("loginView");}$("navLogout").onclick=marketLogout;
-\n const recoveryFromUrl = (() => {
+
+ const recoveryFromUrl = (() => {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
   return hash.get("type") === "recovery" || query.get("type") === "recovery" || query.has("code");
  })();
  let recoveryMode = recoveryFromUrl;
- const $ = id => document.getElementById(id);\n const authShell=document.querySelector(".shell");
  let lastEmail = "";
  function show(view){document.body.style.display="grid";document.body.style.padding="26px";$("appView").style.display="none";authShell.style.display="grid";["signupView","loginView","verifyView","resetRequestView","resetPasswordView","signedInView"].forEach(id=>$(id).hidden=id!==view);$("tabSignup").classList.toggle("active",view==="signupView");$("tabLogin").classList.toggle("active",view==="loginView");$("tabSignup").hidden=view==="verifyView"||view==="resetRequestView"||view==="resetPasswordView"||view==="signedInView";$("tabLogin").hidden=view==="verifyView"||view==="resetRequestView"||view==="resetPasswordView"||view==="signedInView";}
  function msg(id,text,type){const el=$(id);el.textContent=text;el.className="message show "+type;}
