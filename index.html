@@ -16,9 +16,12 @@
     </a>
     <nav class="main-nav" id="mainNav" aria-label="Marketplace menu">
       <a href="#homeContent">Home</a>
+      <button type="button" id="menuShop">Shop</button>
       <button type="button" id="menuMyShop">My Shop</button>
       <button type="button" id="menuMyAccount">My Account</button>
       <a href="#aboutSection">About</a>
+      <a href="https://wa.me/923375826001" target="_blank" rel="noopener">Contact Us</a>
+      <button type="button" id="menuLogout">Log out</button>
     </nav>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mainNav" aria-expanded="false">☰</button>
     <div class="header-actions" id="headerActions"></div>
@@ -132,7 +135,7 @@
   </dialog>
 
 
-  <dialog class="seller-dialog" id="accountDialog"><div class="seller-dialog-head"><h2>My Account</h2><button class="close-button" id="closeAccountDialog" type="button" aria-label="Close account">×</button></div><p id="accountEmail" class="seller-user-email"></p><button class="button button-light full-width" id="accountSignOut" type="button">Sign out</button></dialog>
+  <dialog class="seller-dialog" id="accountDialog"><div class="seller-dialog-head"><h2>My Account</h2><button class="close-button" id="closeAccountDialog" type="button" aria-label="Close account">×</button></div><div class="account-profile"><div class="account-avatar">W</div><div><h3 id="accountName">WAHII Member</h3><p id="accountUsername" class="seller-user-email"></p></div></div><div class="account-details"><p><strong>Email address</strong><span id="accountEmail"></span></p><p><strong>Account status</strong><span id="accountStatus">Verified member</span></p></div><button class="button button-light full-width" id="accountSignOut" type="button">Sign out</button></dialog>
 
   <dialog class="seller-dialog" id="sellerDialog"><div class="seller-dialog-head"><h2>My Shop</h2><button class="close-button" id="closeSellerDialog" type="button" aria-label="Close shop">×</button></div><p id="sellerUserEmail" class="seller-user-email"></p><div id="sellerTabs" class="seller-tabs"></div><div id="sellerPanel"></div></dialog>
   <script>
