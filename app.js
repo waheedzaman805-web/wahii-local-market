@@ -88,19 +88,26 @@ form?.addEventListener("submit", async (event) => {
       ? await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName, username } }
+          options: {
+            data: { full_name: fullName, username },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
         })
       : await supabase.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (authMode === "signup" && !result.data.session) {
-      setMessage("Account created for " + fullName + " (@" + username + "). Check " + email + " for the confirmation link. After verifying, choose Sign in.");
+      const savedEmail = email;
+      form.reset();
+      document.getElementById("authEmail").value = savedEmail;
+      setAuthMode("signin");
+      setMessage("Your account has been created. Open the confirmation email sent to " + savedEmail + ", tap its verification link, then sign in here. The verification link will return you to WAHII.");
+    } else {
+      await refreshAccount();
+      if (!currentUser) throw new Error("Sign-in did not create an active session. If you have not verified your email, open the confirmation link first.");
       form.reset();
       setAuthMode("signin");
-    } else {
-      setMessage("You are signed in successfully.");
-      form.reset();
-      await refreshAccount();
-      setTimeout(() => dialog?.close(), 700);
+      dialog?.close();
+      loadMarketplace().catch(error => console.error("Marketplace loading failed:", error));
     }
   } catch (error) {
     setMessage(error.message || "Something went wrong. Please try again.", true);
@@ -179,18 +186,22 @@ async function myProducts(){
  sellerPanel.innerHTML="<h3>My Products ("+r.data.length+")</h3>"+r.data.map(p=>'<div class="seller-product-row">'+(p.image_url?'<img src="'+safeText(p.image_url)+'">':"")+'<span>'+safeText(p.name)+" — Rs. "+safeText(p.price)+'</span></div>').join("");
 }
 
-supabase?.auth.onAuthStateChange(async (_event, session) => {
- currentUser=session?.user||null;
- document.body.classList.toggle("auth-required",!currentUser);
- if(!currentUser){
-  if(sellerDialog?.open)sellerDialog.close();
-  if(accountDialog?.open)accountDialog.close();
-  if(dialog&&!dialog.open)openDialog("signin");
+supabase?.auth.onAuthStateChange((event, session) => {
+ currentUser = session?.user || null;
+ document.body.classList.toggle("auth-required", !currentUser);
+ if (currentUser && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
+   if (dialog?.open) dialog.close();
+   setTimeout(() => loadMarketplace().catch(error => console.error("Marketplace loading failed:", error)), 0);
+ } else if (!currentUser) {
+   if (sellerDialog?.open) sellerDialog.close();
+   if (accountDialog?.open) accountDialog.close();
+   if (dialog && !dialog.open) openDialog("signin");
  }
 });
-(async()=>{
- await refreshAccount();
- if(!currentUser)openDialog("signup"); else if(dialog?.open)dialog.close();
+(async () => {
+  await refreshAccount();
+  if (!currentUser) openDialog("signin");
+  else if (dialog?.open) dialog.close();
 })();
 
 const menuToggle = document.getElementById("menuToggle");
