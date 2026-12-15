@@ -35,7 +35,13 @@ function setAuthMode(mode) {
   if (switchButton) switchButton.textContent = mode === "signup" ? "Sign in" : "Create an account";
   const password = document.getElementById("authPassword");
   if (password) password.autocomplete = mode === "signup" ? "new-password" : "current-password";
-  setMessage(mode === "signup" ? "Create an account with your email and a password." : "Sign in to your WAHII account.");
+  const signupDetails = document.getElementById("signupDetails");
+  const signupName = document.getElementById("signupName");
+  const signupPhone = document.getElementById("signupPhone");
+  if (signupDetails) signupDetails.classList.toggle("hidden", mode !== "signup");
+  if (signupName) signupName.required = mode === "signup";
+  if (signupPhone) signupPhone.required = mode === "signup";
+  setMessage(mode === "signup" ? "Enter your name, WhatsApp number, email and password to create your account." : "Sign in to your WAHII account.");
 }
 
 function openDialog(mode = "signin") {
@@ -61,8 +67,14 @@ form?.addEventListener("submit", async (event) => {
     setMessage("Authentication service is not available. Refresh the page and try again.", true);
     return;
   }
+  const fullName = document.getElementById("signupName")?.value.trim() || "";
+  const phone = document.getElementById("signupPhone")?.value.trim() || "";
   const email = document.getElementById("authEmail")?.value.trim();
   const password = document.getElementById("authPassword")?.value;
+  if (authMode === "signup" && (fullName.length < 2 || phone.replace(/\\D/g, "").length < 10)) {
+    setMessage("Enter your full name and a valid WhatsApp number.", true);
+    return;
+  }
   if (!email || !password || password.length < 6) {
     setMessage("Enter a valid email and a password with at least 6 characters.", true);
     return;
@@ -73,11 +85,15 @@ form?.addEventListener("submit", async (event) => {
   }
   try {
     const result = authMode === "signup"
-      ? await supabase.auth.signUp({ email, password })
+      ? await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, phone } }
+        })
       : await supabase.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (authMode === "signup" && !result.data.session) {
-      setMessage("Account created. Check your email for the confirmation link, then return here to sign in.");
+      setMessage("Your account has been created. Please open the confirmation email sent to " + email + ", verify it, then return and sign in.");
       form.reset();
     } else {
       setMessage("You are signed in successfully.");
