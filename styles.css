@@ -69,11 +69,7 @@
 
 
 /* Single-page signed-in marketplace layout */
-body.auth-required>.site-header,
-body.auth-required>main,
-body.auth-required>.site-footer,
-body.auth-required>#accountDialog,
-body.auth-required>#sellerDialog{display:none!important}
+/* Keep the marketplace homepage visible while authentication is being fixed. */
 body.auth-required>#authDialog[open]{display:block!important}
 .site-header .main-nav{display:none!important}
 .site-header .menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:25px;cursor:pointer;position:relative;z-index:60}
