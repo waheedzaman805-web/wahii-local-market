@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WAHII Local Market — Create your account</title>
-<meta name="description" content="Create your WAHII Local Market account and discover local shops.">
+<title>WAHII Local Market — Shop Local</title>
+<meta name="description" content="Discover local shops and products at WAHII Local Market.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#292820;--muted:#77766e;--paper:#fbf8f1;--card:#fffdf8;--peach:#e9a477;--peach2:#f5d7c1;--sage:#9aa58a;--line:#e9e2d7;--danger:#a43c32;--success:#39734c}
@@ -27,7 +27,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
 .site-brand{display:flex;align-items:center;gap:12px;color:#292820;text-decoration:none;font-weight:900;letter-spacing:.12em;font-size:15px}
 .site-brand small{display:block;font-size:9px;letter-spacing:.24em;color:#8d887d;margin-top:4px}
 .brand-mark{width:42px;height:42px;border-radius:15px;background:#34352b;color:#f8e9d9;display:grid;place-items:center;font:27px Georgia;box-shadow:inset 0 0 0 1px #ffffff25}
-.header-right{display:flex;align-items:center;gap:24px}.header-tag{font:italic 14px Georgia;color:#8a8174}
+.header-right{display:flex;align-items:center;gap:16px}.auth-actions{display:flex;gap:8px}.auth-actions button{border:1px solid #e9e1d5;background:#fffdf8;color:#34352b;padding:10px 15px;border-radius:11px;font-weight:750;cursor:pointer}.auth-actions .signup-cta{background:#34352b;color:#fff;border-color:#34352b}.header-tag{font:italic 14px Georgia;color:#8a8174}
 .menu-toggle{width:48px;height:46px;border:1px solid #e9e1d5;background:#fbf8f1;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;transition:.2s}
 .menu-toggle:hover{background:#f2e5d8}.menu-toggle i{display:block;width:19px;height:2px;background:#33352b;border-radius:4px}
 .page-content{max-width:1240px;margin:0 auto;padding:38px clamp(20px,5vw,64px) 70px;min-height:76vh}
@@ -51,7 +51,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
 .product-tile{background:#fffdf8;border:1px solid #eee7dc;border-radius:18px;padding:22px;transition:.2s}.product-emoji{height:95px;border-radius:13px;background:#f5eee5;display:grid;place-items:center;font-size:44px}.product-tile h3{font-size:15px;margin:15px 0 5px}.product-tile p{font-size:12px;color:#8a8479;margin:0}
 .editorial-panel{background:#fffdf8;border:1px solid #eee7dc;border-radius:22px;padding:clamp(24px,4vw,42px);line-height:1.8}.editorial-panel p{color:#777267}.value-grid{margin-top:25px}.value-card{padding:20px;border-radius:15px;background:#f7f1e8}.value-card b{display:block}.value-card p{font-size:13px;margin-bottom:0}
 .shop-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}.shop-heading h1,.page-title{font:clamp(38px,5vw,54px) Georgia;font-weight:500;margin:7px 0}.shop-heading p,.page-intro{color:#817b70;line-height:1.7}.shop-tools{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.shop-tools input,.shop-form input,.shop-form textarea{border:1px solid #e9e1d5;border-radius:11px;background:#fffdf8;padding:14px;font:14px inherit;min-width:0}.shop-tools input{flex:1;min-width:220px}.shop-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}.shop-form label{margin:0}.shop-form input,.shop-form textarea{display:block;width:100%;margin-top:7px}.shop-form .wide{grid-column:1/-1}.shop-form textarea{min-height:100px;resize:vertical}
-@media(max-width:800px){.category-grid,.product-grid,.value-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-hero{min-height:360px}.header-tag{display:none}}
+@media(max-width:800px){.auth-actions button{padding:9px 10px;font-size:12px}.category-grid,.product-grid,.value-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-hero{min-height:360px}.header-tag{display:none}}
 @media(max-width:520px){.site-header{height:70px;padding:0 17px}.page-content{padding:22px 16px 48px}.home-hero{border-radius:20px;padding:30px 23px;min-height:390px}.home-hero:after{font-size:230px;right:-12%;bottom:-70px}.category-grid,.product-grid,.value-grid{gap:10px}.category-tile{padding:17px 13px;min-height:115px}.section-heading h2,.editorial-heading{font-size:28px}.shop-form{grid-template-columns:1fr}.shop-form .wide{grid-column:auto}.site-footer{font-size:11px}}
 
 </style></head>
@@ -80,7 +80,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
 <div id="appView" style="display:none">
  <header class="site-header">
   <a class="site-brand" href="#" data-page="home"><span class="brand-mark">W</span><span>WAHII <small>LOCAL MARKET</small></span></a>
-  <div class="header-right"><span class="header-tag">Your neighbourhood, online</span><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+  <div class="header-right"><span class="header-tag">Your neighbourhood, online</span><div class="auth-actions" id="publicAuthActions"><button type="button" data-auth="login">Log In</button><button type="button" class="signup-cta" data-auth="signup">Sign Up</button></div><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
  </header>
  <div class="drawer-backdrop" id="drawerBackdrop"></div>
  <aside class="side-drawer" id="sideDrawer" aria-hidden="true">
@@ -88,7 +88,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
   <p class="drawer-label">MENU</p>
   <nav class="drawer-nav">
    <button data-page="home"><span>⌂</span> Home</button><button data-page="shop"><span>⌕</span> Shop</button><button data-page="myshop"><span>▣</span> My Shop</button><button data-page="account"><span>♙</span> My Account</button>
-   <div class="drawer-divider"></div><button data-page="about"><span>✳</span> About Us</button><button data-page="contact"><span>✉</span> Contact</button>
+   <div class="drawer-divider"></div><button data-auth="login"><span>↪</span> Log In</button><button data-auth="signup"><span>＋</span> Create Account</button><div class="drawer-divider"></div><button data-page="about"><span>✳</span> About Us</button><button data-page="contact"><span>✉</span> Contact</button>
   </nav>
   <div class="drawer-bottom"><p>Shop local. Support local.</p><button id="navLogout" class="drawer-logout">Log out ↗</button><small>Created by Waheed Zaman</small></div>
  </aside>
@@ -103,7 +103,9 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
  const $ = id => document.getElementById(id);
  const authShell=document.querySelector(".shell");
 
- function enterMarketplace(user){window.wahiiUser=user;authShell.style.display="none";document.body.style.display="block";document.body.style.padding="0";$("appView").style.display="block";renderMarketPage("home");}
+ function enterMarketplace(user){window.wahiiUser=user;authShell.style.display="none";document.body.style.display="block";document.body.style.padding="0";$("appView").style.display="block";$("publicAuthActions").style.display="none";$("navLogout").style.display="inline-block";renderMarketPage("home");}
+ function enterPublicSite(){window.wahiiUser=null;authShell.style.display="none";document.body.style.display="block";document.body.style.padding="0";$("appView").style.display="block";$("publicAuthActions").style.display="flex";$("navLogout").style.display="none";renderMarketPage("home");}
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-auth]");if(!b)return;closeDrawer();show(b.dataset.auth==="signup"?"signupView":"loginView");});
  const marketProducts=[["🧵","Traditional Handcrafted Shawl","Local craft · Bannu"],["🍯","Pure Local Honey","Food · KPK"],["👞","Handmade Peshawari Chappal","Fashion · KPK"],["🏺","Handmade Home Decor","Home · Local"]];
  function closeDrawer(){$("appView").classList.remove("drawer-open");$("menuToggle").setAttribute("aria-expanded","false");$("sideDrawer").setAttribute("aria-hidden","true");}
  $("menuToggle").onclick=()=>{$("appView").classList.add("drawer-open");$("menuToggle").setAttribute("aria-expanded","true");$("sideDrawer").setAttribute("aria-hidden","false");};
@@ -123,7 +125,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
   if($("marketSearchBtn"))$("marketSearchBtn").onclick=()=>{let q=$("marketSearch").value.toLowerCase(),found=marketProducts.filter(p=>p.join(" ").toLowerCase().includes(q));$("marketProducts").innerHTML=found.map(p=>'<article class="product-tile"><div class="product-emoji">'+p[0]+'</div><h3>'+p[1]+'</h3><p>'+p[2]+'</p></article>').join("")||'<p>No matching preview products found.</p>';};
   if($("shopCreateForm"))$("shopCreateForm").onsubmit=e=>{e.preventDefault();$("shopCreateNote").textContent="Your shop details are ready in this form, but saving is not active yet. The database connection for seller shops must be added before a shop can be published.";};
  }
- async function marketLogout(){await client.auth.signOut();window.wahiiUser=null;$("appView").style.display="none";document.body.style.display="grid";document.body.style.padding="26px";authShell.style.display="grid";recoveryMode=false;show("loginView");}$("navLogout").onclick=marketLogout;
+ async function marketLogout(){await client.auth.signOut();recoveryMode=false;enterPublicSite();}$("navLogout").onclick=marketLogout;
 
  const recoveryFromUrl = (() => {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
@@ -168,6 +170,7 @@ body:has(#appView[style*="display: block"]){display:block!important;padding:0!im
  client.auth.getSession().then(({data,error})=>{
   if(recoveryMode){show("resetPasswordView");return;}
   if(!error && data.session){$("signedInEmail").textContent=data.session.user.email;show("signedInView");enterMarketplace(data.session.user);}
+  else{enterPublicSite();}
  });
 })();
 </script></body></html>
