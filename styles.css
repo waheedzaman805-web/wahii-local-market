@@ -66,3 +66,24 @@
  .site-header #headerActions .button{display:inline-flex!important;flex:1 1 100%!important;min-height:44px!important;align-items:center!important;justify-content:center!important}
  .site-header.nav-open .main-nav{position:static!important;order:4!important;flex:0 0 100%!important;width:100%!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;margin-top:8px}
 }
+
+
+/* Single-page signed-in marketplace layout */
+body.auth-required>.site-header,
+body.auth-required>main,
+body.auth-required>.site-footer,
+body.auth-required>#accountDialog,
+body.auth-required>#sellerDialog{display:none!important}
+body.auth-required>#authDialog[open]{display:block!important}
+.site-header .main-nav{display:none!important}
+.site-header .menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:25px;cursor:pointer;position:relative;z-index:60}
+.site-header .header-actions{display:none!important}
+.site-header.nav-open .main-nav{display:flex!important;position:absolute;top:calc(100% - 1px);left:0;right:0;z-index:55;flex-direction:column;align-items:stretch;gap:0;padding:10px 16px;background:#fffdf9;border:1px solid var(--line);border-radius:0 0 16px 16px;box-shadow:0 16px 28px #30251a1a}
+.site-header.nav-open .main-nav a,
+.site-header.nav-open .main-nav button{display:block;width:100%;padding:14px 12px;border:0;border-bottom:1px solid #f0e9e1;background:transparent;text-align:left;color:var(--ink);font-size:14px;font-weight:650;cursor:pointer}
+.site-header.nav-open .main-nav a:last-child{border-bottom:0}
+.about-section{background:#fffaf5;border-top:1px solid var(--line)}
+.about-section h2{font:400 clamp(30px,3.5vw,42px)/1.1 Georgia,serif}
+.about-section p{max-width:650px;color:var(--muted);line-height:1.8}
+#accountDialog{max-width:430px}
+@media(max-width:650px){.site-header{height:auto;min-height:72px;display:flex!important;flex-wrap:nowrap!important}.site-header .menu-toggle{display:inline-flex!important;margin-left:auto}.site-header.nav-open .main-nav{position:absolute!important;top:100%;left:12px;right:12px;width:auto!important;flex:initial!important;margin:0!important}.auth-dialog{width:min(440px,calc(100% - 24px));}}
