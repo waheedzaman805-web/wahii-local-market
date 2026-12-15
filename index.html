@@ -20,7 +20,7 @@
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
-    <div class="header-actions">
+    <div class="header-actions" id="headerActions">
       <button class="button button-light" type="button" id="signInButton">Sign in</button>
       <button class="button button-primary" type="button" id="openShopButton">Open your shop</button>
     </div>
@@ -93,10 +93,20 @@
     <form method="dialog" class="dialog-close-row"><button class="close-button" aria-label="Close">×</button></form>
     <span class="eyebrow">WELCOME TO WAHII</span>
     <h2 id="authTitle">Sign in</h2>
-    <p class="dialog-copy">Account registration and secure sign-in will be available when the authentication service is connected.</p>
-    <button class="button button-primary full-width" id="closeDialogButton" type="button">Got it</button>
+    <p class="dialog-copy" id="authMessage">Sign in to your account or create a new seller account.</p>
+    <form id="authForm" class="auth-form">
+      <label for="authEmail">Email address</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+      <button class="button button-primary full-width" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <p class="auth-switch" id="authSwitchText">New to WAHII? <button type="button" id="switchAuthMode">Create an account</button></p>
+    <button class="button button-light full-width" id="closeDialogButton" type="button">Close</button>
   </dialog>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
