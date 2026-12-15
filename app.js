@@ -9,7 +9,7 @@ const submit = document.getElementById("authSubmit");
 const switchText = document.getElementById("authSwitchText");
 const switchButton = document.getElementById("switchAuthMode");
 const headerActions = document.getElementById("headerActions");
-let authMode = "signin";
+let authMode = window.WAHII_AUTH_MODE || "signin";
 let supabase = null;
 
 if (window.supabase?.createClient && window.WAHII_SUPABASE_URL && window.WAHII_SUPABASE_PUBLISHABLE_KEY) {
@@ -27,6 +27,7 @@ function setMessage(text, isError = false) {
 
 function setAuthMode(mode) {
   authMode = mode;
+  window.WAHII_AUTH_MODE = mode;
   if (title) title.textContent = mode === "signup" ? "Create your account" : "Sign in";
   if (submit) submit.textContent = mode === "signup" ? "Create account" : "Sign in";
   const switchPrefix = document.getElementById("authSwitchPrefix");
@@ -44,11 +45,7 @@ function openDialog(mode = "signin") {
   if (!dialog.open && typeof dialog.showModal === "function") dialog.showModal();
 }
 document.getElementById("sellerBannerButton")?.addEventListener("click", () => currentUser ? openSellerDashboard() : openDialog("signup"));
-switchButton?.addEventListener("click", (event) => {
-  event.preventDefault();
-  event.stopPropagation();
-  setAuthMode(authMode === "signin" ? "signup" : "signin");
-});
+// The account-mode button uses a direct HTML fallback handler so it still responds if app initialization is delayed.
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
