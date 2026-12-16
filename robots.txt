@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://waheedzaman805-web.github.io/wahii-local-market/sitemap.xml
